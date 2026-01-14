@@ -1,517 +1,159 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FitPro Analytics - Gestão de Peso e Saúde</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        /* RESET GLOBAL */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
-            scroll-behavior: smooth;
-        }
-
-        :root {
-            --primary-blue: #0A66C2;
-            --secondary-blue: #2383E2;
-            --success-green: #2E7D32;
-            --warning-yellow: #F59E0B;
-            --danger-red: #DC2626;
-            --light-gray: #F9FAFB;
-            --medium-gray: #E5E7EB;
-            --dark-gray: #4B5563;
-            --black: #111827;
-            --white: #FFFFFF;
-            --shadow-sm: 0 1px 3px rgba(0,0,0,0.12);
-            --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
-            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
-            --shadow-xl: 0 20px 25px rgba(0,0,0,0.1);
-            --transition-fast: all 0.2s ease;
-            --transition-medium: all 0.4s ease;
-            --transition-slow: all 0.6s ease;
-        }
-
-        body {
-            background-color: var(--light-gray);
-            color: var(--black);
-            overflow-x: hidden;
-        }
-
-        /* COMPONENTES REUTILIZÁVEIS */
-        .btn-primary {
-            background-color: var(--primary-blue);
-            color: var(--white);
-            border: none;
-            border-radius: 12px;
-            padding: 16px 32px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition-fast);
-            box-shadow: var(--shadow-md);
-        }
-
-        .btn-primary:hover {
-            background-color: var(--secondary-blue);
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
-        }
-
-        .btn-secondary {
-            background-color: transparent;
-            color: var(--primary-blue);
-            border: 2px solid var(--primary-blue);
-            border-radius: 12px;
-            padding: 14px 30px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition-fast);
-        }
-
-        .btn-secondary:hover {
-            background-color: var(--primary-blue);
-            color: var(--white);
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-        }
-
-        .section-title {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--black);
-            margin-bottom: 16px;
-            text-align: center;
-        }
-
-        .section-subtitle {
-            font-size: 16px;
-            color: var(--dark-gray);
-            text-align: center;
-            max-width: 600px;
-            margin: 0 auto 48px auto;
-            line-height: 1.6;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        .card {
-            background-color: var(--white);
-            border-radius: 20px;
-            box-shadow: var(--shadow-md);
-            padding: 32px;
-            transition: var(--transition-medium);
-        }
-
-        .card:hover {
-            box-shadow: var(--shadow-xl);
-            transform: translateY(-5px);
-        }
-
-        /* TELA 1: BOAS-VINDAS */
-        #welcome-screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100vh;
-            background: linear-gradient(rgba(10, 102, 194, 0.85), rgba(10, 102, 194, 0.95)), 
-                        url('https://images.unsplash.com/photo-1504639725590-34d0984388bd?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
-            color: var(--white);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            transition: var(--transition-slow);
-        }
-
-        #welcome-screen.hide {
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-50px);
-        }
-
-        .welcome-logo {
-            width: 80px;
-            height: 80px;
-            background-color: var(--white);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 32px;
-            box-shadow: var(--shadow-lg);
-        }
-
-        .welcome-logo i {
-            font-size: 36px;
-            color: var(--primary-blue);
-        }
-
-        .welcome-title {
-            font-size: 36px;
-            font-weight: 700;
-            margin-bottom: 16px;
-            text-align: center;
-        }
-
-        .welcome-subtitle {
-            font-size: 18px;
-            text-align: center;
-            max-width: 500px;
-            margin-bottom: 48px;
-            line-height: 1.6;
-            opacity: 0.9;
-        }
-
-        .name-input-group {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-            max-width: 400px;
-            margin-bottom: 32px;
-        }
-
-        .name-input-group label {
-            font-size: 16px;
-            font-weight: 500;
-            margin-bottom: 8px;
-            padding-left: 8px;
-        }
-
-        .name-input-group input {
-            padding: 16px 20px;
-            border-radius: 12px;
-            border: none;
-            font-size: 18px;
-            box-shadow: var(--shadow-sm);
-            outline: none;
-        }
-
-        .name-input-group input:focus {
-            box-shadow: 0 0 0 3px rgba(35, 131, 226, 0.3);
-        }
-
-        /* TELA 2: APRESENTAÇÃO */
-        #presentation-screen {
-            padding: 80px 0;
-            display: none;
-            opacity: 0;
-            animation: fadeIn 0.8s ease forwards;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* CABEÇALHO */
-        .app-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 24px 0;
-            margin-bottom: 64px;
-        }
-
-        .header-logo {
-            display: flex;
-            align-items: center;
-        }
-
-        .header-logo-icon {
-            width: 50px;
-            height: 50px;
-            background-color: var(--primary-blue);
-            border-radius: 15px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-right: 12px;
-        }
-
-        .header-logo-icon i {
-            font-size: 24px;
-            color: var(--white);
-        }
-
-        .header-logo-text {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--black);
-        }
-
-        .header-user {
-            display: flex;
-            align-items: center;
-        }
-
-        .user-greeting {
-            font-size: 16px;
-            font-weight: 500;
-            margin-right: 12px;
-            color: var(--dark-gray);
-        }
-
-        .user-avatar {
-            width: 45px;
-            height: 45px;
-            background-color: var(--primary-blue);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: var(--white);
-            font-weight: 600;
-        }
-
-        /* BANNER PRINCIPAL */
-        .main-banner {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 48px;
-            align-items: center;
-            margin-bottom: 80px;
-        }
-
-        .banner-text h2 {
-            font-size: 36px;
-            font-weight: 700;
-            line-height: 1.2;
-            margin-bottom: 24px;
-            color: var(--black);
-        }
-
-        .banner-text p {
-            font-size: 18px;
-            color: var(--dark-gray);
-            line-height: 1.8;
-            margin-bottom: 32px;
-            max-width: 500px;
-        }
-
-        .banner-image {
-            width: 100%;
-            height: auto;
-            border-radius: 24px;
-            overflow: hidden;
-            box-shadow: var(--shadow-xl);
-        }
-
-        .banner-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        /* CARACTERÍSTICAS */
-        .features-section {
-            margin-bottom: 80px;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 24px;
-        }
-
-        .feature-card {
-            text-align: center;
-        }
-
-        .feature-icon {
-            width: 70px;
-            height: 70px;
-            background-color: rgba(10, 102, 194, 0.1);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0 auto 24px auto;
-        }
-
-        .feature-icon i {
-            font-size: 28px;
-            color: var(--primary-blue);
-        }
-
-        .feature-title {
-            font-size: 20px;
-            font-weight: 600;
-            margin-bottom: 12px;
-        }
-
-        .feature-description {
-            font-size: 14px;
-            color: var(--dark-gray);
-            line-height: 1.6;
-        }
-
-        /* AVISO IMPORTANTE */
-        .warning-section {
-            background-color: rgba(245, 158, 11, 0.05);
-            border: 1px solid rgba(245, 158, 11, 0.2);
-            border-radius: 20px;
-            padding: 32px;
-            margin-bottom: 80px;
-            text-align: center;
-        }
-
-        .warning-section i {
-            font-size: 32px;
-            color: var(--warning-yellow);
-            margin-bottom: 16px;
-        }
-
-        .warning-title {
-            font-size: 20px;
-            font-weight: 600;
-            margin-bottom: 12px;
-        }
-
-        .warning-text {
-            font-size: 16px;
-            color: var(--dark-gray);
-            line-height: 1.6;
-            max-width: 700px;
-            margin: 0 auto;
-        }
-
-        /* TELA 3: CALCULADORA DE IMC */
-        #calculator-screen {
-            padding: 60px 0 100px 0;
-            display: none;
-            opacity: 0;
-            animation: fadeIn 0.8s ease forwards;
-        }
-
-        .calculator-container {
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        .calculator-form {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 24px;
-            margin-bottom: 32px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .form-group label {
-            font-size: 14px;
-            font-weight: 500;
-            color: var(--dark-gray);
-            margin-bottom: 8px;
-        }
-
-        .form-group input, .form-group select {
-            padding: 16px 20px;
-            border: 1px solid var(--medium-gray);
-            border-radius: 12px;
-            font-size: 16px;
-            outline: none;
-            transition: var(--transition-fast);
-            background-color: var(--white);
-        }
-
-        .form-group input:focus, .form-group select:focus {
-            border-color: var(--primary-blue);
-            box-shadow: 0 0 0 3px rgba(35, 131, 226, 0.15);
-        }
-
-        .form-group input::placeholder {
-            color: var(--medium-gray);
-        }
-
-        .calculator-actions {
-            display: flex;
-            gap: 16px;
-            justify-content: center;
-            margin-bottom: 48px;
-        }
-
-        /* RESULTADO DO IMC */
-        .result-wrapper {
-            display: none;
-            opacity: 0;
-            animation: fadeIn 0.5s ease forwards;
-            margin-top: 32px;
-        }
-
-        .imc-result-card {
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .result-header {
-            background-color: var(--primary-blue);
-            color: var(--white);
-            padding: 24px;
-            border-radius: 12px 12px 0 0;
-            margin: -32px -32px 32px -32px;
-        }
-
-        .result-header h3 {
-            font-size: 20px;
-            font-weight: 600;
-        }
-
-        .imc-display {
-            margin-bottom: 24px;
-        }
-
-        .imc-value {
-            font-size: 64px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .imc-classification {
-            font-size: 24px;
-            font-weight: 600;
-            padding: 8px 24px;
-            border-radius: 20px;
-            display: inline-block;
-        }
-
-        .imc-details {
-            text-align: left;
-            margin-bottom: 24px;
-            border-top: 1px solid var(--medium-gray);
-            padding-top: 24px;
-        }
-
-        .detail-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid var(--medium-gray);
-        }
-
-        .detail-row:last-child {
-            border-bottom: none;
-        }
-
-        .detail
-  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FitPro Analytics</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
+    body { background:#F9FAFB; color:#111827; }
+
+    :root {
+      --blue:#0A66C2;
+      --gray:#4B5563;
+      --white:#fff;
+    }
+
+    button {
+      padding:14px 28px;
+      border:none;
+      border-radius:12px;
+      background:var(--blue);
+      color:#fff;
+      font-weight:600;
+      cursor:pointer;
+    }
+
+    section { display:none; padding:60px 20px; }
+    section.active { display:block; }
+
+    /* WELCOME */
+    #welcome {
+      height:100vh;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      background:linear-gradient(rgba(10,102,194,.9),rgba(10,102,194,.9)),
+      url('https://images.unsplash.com/photo-1504639725590-34d0984388bd') center/cover;
+      color:#fff;
+    }
+
+    #welcome input {
+      padding:14px;
+      border-radius:10px;
+      border:none;
+      margin:20px 0;
+      width:260px;
+      font-size:16px;
+    }
+
+    /* HEADER */
+    header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:40px;
+    }
+
+    /* CARD */
+    .card {
+      background:#fff;
+      padding:30px;
+      border-radius:20px;
+      max-width:600px;
+      margin:auto;
+    }
+
+    .result {
+      margin-top:30px;
+      font-size:20px;
+      font-weight:600;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- WELCOME -->
+<section id="welcome" class="active">
+  <h1>FitPro Analytics</h1>
+  <p>Digite seu nome para começar</p>
+  <input id="nameInput" placeholder="Seu nome">
+  <button onclick="start()">Começar</button>
+</section>
+
+<!-- HOME -->
+<section id="home">
+  <header>
+    <h2 id="greeting"></h2>
+    <button onclick="goCalc()">Calcular IMC</button>
+  </header>
+
+  <div class="card">
+    <h3>Sobre a plataforma</h3>
+    <p>
+      FitPro Analytics é uma aplicação focada em saúde, peso e consciência corporal.
+      Aqui você acompanha indicadores básicos de forma simples e clara.
+    </p>
+  </div>
+</section>
+
+<!-- CALCULADORA -->
+<section id="calc">
+  <div class="card">
+    <h3>Calculadora de IMC</h3>
+
+    <input id="peso" type="number" placeholder="Peso (kg)" style="margin:10px 0;width:100%;padding:12px;">
+    <input id="altura" type="number" placeholder="Altura (m)" step="0.01" style="margin:10px 0;width:100%;padding:12px;">
+
+    <button onclick="calcIMC()">Calcular</button>
+
+    <div id="result" class="result"></div>
+  </div>
+</section>
+
+<script>
+  const welcome = document.getElementById('welcome');
+  const home = document.getElementById('home');
+  const calc = document.getElementById('calc');
+
+  function start() {
+    const name = document.getElementById('nameInput').value;
+    if (!name) return alert('Digite seu nome');
+    localStorage.setItem('user', name);
+    document.getElementById('greeting').innerText = 'Olá, ' + name;
+    welcome.classList.remove('active');
+    home.classList.add('active');
+  }
+
+  function goCalc() {
+    home.classList.remove('active');
+    calc.classList.add('active');
+  }
+
+  function calcIMC() {
+    const p = peso.value;
+    const a = altura.value;
+    if (!p || !a) return;
+    const imc = (p / (a*a)).toFixed(2);
+    document.getElementById('result').innerText = 'Seu IMC é ' + imc;
+  }
+
+  // Auto login
+  const saved = localStorage.getItem('user');
+  if (saved) {
+    document.getElementById('greeting').innerText = 'Olá, ' + saved;
+    welcome.classList.remove('active');
+    home.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
