@@ -1,159 +1,620 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>FitPro Analytics</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de IMC - Seu Guia de Saúde</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
 
-  <style>
-    * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; }
-    body { background:#F9FAFB; color:#111827; }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
 
-    :root {
-      --blue:#0A66C2;
-      --gray:#4B5563;
-      --white:#fff;
-    }
+        .screen {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.5s ease;
+        }
 
-    button {
-      padding:14px 28px;
-      border:none;
-      border-radius:12px;
-      background:var(--blue);
-      color:#fff;
-      font-weight:600;
-      cursor:pointer;
-    }
+        .screen.active {
+            display: block;
+        }
 
-    section { display:none; padding:60px 20px; }
-    section.active { display:block; }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
 
-    /* WELCOME */
-    #welcome {
-      height:100vh;
-      display:flex;
-      flex-direction:column;
-      justify-content:center;
-      align-items:center;
-      background:linear-gradient(rgba(10,102,194,.9),rgba(10,102,194,.9)),
-      url('https://images.unsplash.com/photo-1504639725590-34d0984388bd') center/cover;
-      color:#fff;
-    }
+        .progress-bar {
+            height: 6px;
+            background: #e0e0e0;
+            position: relative;
+            overflow: hidden;
+        }
 
-    #welcome input {
-      padding:14px;
-      border-radius:10px;
-      border:none;
-      margin:20px 0;
-      width:260px;
-      font-size:16px;
-    }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.4s ease;
+            width: 0%;
+        }
 
-    /* HEADER */
-    header {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      margin-bottom:40px;
-    }
+        h1 {
+            color: #333;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
 
-    /* CARD */
-    .card {
-      background:#fff;
-      padding:30px;
-      border-radius:20px;
-      max-width:600px;
-      margin:auto;
-    }
+        h2 {
+            color: #667eea;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
 
-    .result {
-      margin-top:30px;
-      font-size:20px;
-      font-weight:600;
-    }
-  </style>
+        .step-indicator {
+            text-align: center;
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .radio-option input[type="radio"] {
+            display: none;
+        }
+
+        .radio-option label {
+            display: block;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .radio-option input[type="radio"]:checked + label {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .result-card h2 {
+            color: white;
+            font-size: 2.5rem;
+            margin: 15px 0;
+        }
+
+        .result-card p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .info-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .info-card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-card li {
+            color: #666;
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .info-card li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .testimonial {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .testimonial-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .testimonial-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-right: 15px;
+        }
+
+        .testimonial-info h4 {
+            color: #333;
+            margin-bottom: 3px;
+            font-size: 1rem;
+        }
+
+        .testimonial-info p {
+            color: #999;
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        .testimonial-text {
+            color: #555;
+            font-style: italic;
+            line-height: 1.6;
+        }
+
+        .testimonial-result {
+            margin-top: 12px;
+            padding: 10px;
+            background: #f0f7ff;
+            border-radius: 8px;
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .dicas-section {
+            margin-bottom: 25px;
+        }
+
+        .dica-categoria {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .dica-categoria h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .dica-categoria h3:before {
+            content: "💡";
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        .dica-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .dica-item h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+
+        .dica-item p {
+            color: #666;
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 0;
+            }
+
+            .screen {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            h2 {
+                font-size: 1.3rem;
+            }
+
+            .radio-group {
+                flex-direction: column;
+            }
+
+            .radio-option {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
-
 <body>
+    <div class="container">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
 
-<!-- WELCOME -->
-<section id="welcome" class="active">
-  <h1>FitPro Analytics</h1>
-  <p>Digite seu nome para começar</p>
-  <input id="nameInput" placeholder="Seu nome">
-  <button onclick="start()">Começar</button>
-</section>
+        <!-- Tela 1: Boas-vindas -->
+        <div class="screen active" id="screen1">
+            <div class="logo">
+                <div class="logo-icon">💪</div>
+                <h1>Calculadora de IMC</h1>
+            </div>
+            <p style="text-align: center; font-size: 1.1rem;">Seja bem-vindo! Vamos iniciar sua jornada de saúde e bem-estar.</p>
+            
+            <div class="form-group">
+                <label for="nome">Como você gostaria de ser chamado?</label>
+                <input type="text" id="nome" placeholder="Digite seu nome">
+                <span class="error-message" id="nomeError">Por favor, digite seu nome</span>
+            </div>
 
-<!-- HOME -->
-<section id="home">
-  <header>
-    <h2 id="greeting"></h2>
-    <button onclick="goCalc()">Calcular IMC</button>
-  </header>
+            <div class="form-group">
+                <label>Você pratica atividades físicas regularmente?</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="treina-sim" name="treina" value="sim">
+                        <label for="treina-sim">Sim</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="treina-nao" name="treina" value="nao">
+                        <label for="treina-nao">Não</label>
+                    </div>
+                </div>
+                <span class="error-message" id="treinaError">Por favor, selecione uma opção</span>
+            </div>
 
-  <div class="card">
-    <h3>Sobre a plataforma</h3>
-    <p>
-      FitPro Analytics é uma aplicação focada em saúde, peso e consciência corporal.
-      Aqui você acompanha indicadores básicos de forma simples e clara.
-    </p>
-  </div>
-</section>
+            <div class="form-group">
+                <label>Qual é seu principal objetivo?</label>
+                <select id="objetivo">
+                    <option value="">Selecione...</option>
+                    <option value="perder">Perder peso</option>
+                    <option value="manter">Manter peso saudável</option>
+                    <option value="ganhar">Ganhar massa muscular</option>
+                    <option value="conhecer">Apenas conhecer meu IMC</option>
+                </select>
+                <span class="error-message" id="objetivoError">Por favor, selecione um objetivo</span>
+            </div>
 
-<!-- CALCULADORA -->
-<section id="calc">
-  <div class="card">
-    <h3>Calculadora de IMC</h3>
+            <button class="btn" onclick="nextScreen(1)">Continuar</button>
+        </div>
 
-    <input id="peso" type="number" placeholder="Peso (kg)" style="margin:10px 0;width:100%;padding:12px;">
-    <input id="altura" type="number" placeholder="Altura (m)" step="0.01" style="margin:10px 0;width:100%;padding:12px;">
+        <!-- Tela 2: Explicação -->
+        <div class="screen" id="screen2">
+            <div class="step-indicator">Etapa 1 de 3</div>
+            <h2>O que é o IMC?</h2>
+            <p>O <strong>Índice de Massa Corporal (IMC)</strong> é uma medida internacional usada para calcular se uma pessoa está no peso ideal.</p>
+            <p>Ele é calculado dividindo o peso (em kg) pela altura ao quadrado (em metros). O resultado indica se você está abaixo do peso, no peso normal, com sobrepeso ou obesidade.</p>
+            
+            <div class="info-card">
+                <h3>Como funciona nossa calculadora?</h3>
+                <ul>
+                    <li>Vamos coletar suas informações básicas</li>
+                    <li>Calcular seu IMC de forma precisa</li>
+                    <li>Oferecer orientações personalizadas</li>
+                    <li>Sugerir próximos passos para sua saúde</li>
+                </ul>
+            </div>
 
-    <button onclick="calcIMC()">Calcular</button>
+            <p style="text-align: center; color: #999; font-size: 0.9rem;">O processo leva menos de 2 minutos!</p>
 
-    <div id="result" class="result"></div>
-  </div>
-</section>
+            <button class="btn" onclick="nextScreen(2)">Entendi, vamos lá!</button>
+        </div>
 
-<script>
-  const welcome = document.getElementById('welcome');
-  const home = document.getElementById('home');
-  const calc = document.getElementById('calc');
+        <!-- Tela 3: Dados corporais -->
+        <div class="screen" id="screen3">
+            <div class="step-indicator">Etapa 2 de 3</div>
+            <h2>Seus dados corporais</h2>
+            <p>Agora precisamos de algumas informações para calcular seu IMC:</p>
 
-  function start() {
-    const name = document.getElementById('nameInput').value;
-    if (!name) return alert('Digite seu nome');
-    localStorage.setItem('user', name);
-    document.getElementById('greeting').innerText = 'Olá, ' + name;
-    welcome.classList.remove('active');
-    home.classList.add('active');
-  }
+            <div class="form-group">
+                <label for="idade">Qual é a sua idade?</label>
+                <input type="number" id="idade" placeholder="Ex: 25">
+                <span class="error-message" id="idadeError">Digite uma idade válida (10-120 anos)</span>
+            </div>
 
-  function goCalc() {
-    home.classList.remove('active');
-    calc.classList.add('active');
-  }
+            <div class="form-group">
+                <label for="peso">Qual é o seu peso? (kg)</label>
+                <input type="number" id="peso" step="0.1" placeholder="Ex: 70.5">
+                <span class="error-message" id="pesoError">Digite um peso válido (30-300 kg)</span>
+            </div>
 
-  function calcIMC() {
-    const p = peso.value;
-    const a = altura.value;
-    if (!p || !a) return;
-    const imc = (p / (a*a)).toFixed(2);
-    document.getElementById('result').innerText = 'Seu IMC é ' + imc;
-  }
+            <div class="form-group">
+                <label for="altura">Qual é a sua altura? (cm)</label>
+                <input type="number" id="altura" placeholder="Ex: 175">
+                <span class="error-message" id="alturaError">Digite uma altura válida (100-250 cm)</span>
+            </div>
 
-  // Auto login
-  const saved = localStorage.getItem('user');
-  if (saved) {
-    document.getElementById('greeting').innerText = 'Olá, ' + saved;
-    welcome.classList.remove('active');
-    home.classList.add('active');
-  }
-</script>
+            <button class="btn" onclick="calcularIMC()">Calcular meu IMC</button>
+        </div>
 
-</body>
-</html>
+        <!-- Tela 4: Resultado -->
+        <div class="screen" id="screen4">
+            <div class="step-indicator">Etapa 3 de 3</div>
+            <div class="result-card">
+                <p>Olá, <span id="resultNome"></span>!</p>
+                <h2 id="resultIMC"></h2>
+                <p id="resultCategoria"></p>
+            </div>
+
+            <div class="info-card">
+                <h3 id="explicacaoTitulo"></h3>
+                <p id="explicacaoTexto" style="color: #666;"></p>
+            </div>
+
+            <div id="dicasContainer"></div>
+
+            <div id="depoimentosContainer"></div>
+
+            <button class="btn" onclick="reiniciar()">Fazer novo cálculo</button>
+        </div>
+    </div>
+
+    <script>
+        let userData = {};
+        let currentScreen = 1;
+
+        function updateProgress() {
+            const progress = (currentScreen / 4) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function nextScreen(from) {
+            if (from === 1) {
+                if (!validateScreen1()) return;
+            }
+            
+            document.getElementById('screen' + from).classList.remove('active');
+            currentScreen = from + 1;
+            document.getElementById('screen' + currentScreen).classList.add('active');
+            updateProgress();
+        }
+
+        function validateScreen1() {
+            let valid = true;
+            
+            const nome = document.getElementById('nome').value.trim();
+            if (nome === '') {
+                document.getElementById('nomeError').style.display = 'block';
+                valid = false;
+            } else {
+                document.getElementById('nomeError').style.display = 'none';
+                userData.nome = nome;
+            }
+
+            const treina = document.querySelector('input[name="treina"]:checked');
+            if (!treina) {
+                document.getElementById('treinaError').style.display = 'block';
+                valid = false;
+            } else {
+                document.getElementById('treinaError').style.display = 'none';
+                userData.treina = treina.value;
+            }
+
+            const objetivo = document.getElementById('objetivo').value;
+            if (objetivo === '') {
+                document.getElementById('objetivoError').style.display = 'block';
+                valid = false;
+            } else {
+                document.getElementById('objetivoError').style.display = 'none';
+                userData.objetivo = objetivo;
+            }
+
+            return valid;
+        }
+
+        function calcularIMC() {
+            let valid = true;
+
+            const idade = parseInt(document.getElementById('idade').value);
+            if (isNaN(idade) || idade < 10 || idade > 120) {
+                document.getElementById('idadeError').style.display = 'block';
+                valid = false;
+            } else {
+                document.getElementById('idadeError').style.display = 'none';
+                userData.idade = idade;
+            }
+
+            const peso = parseFloat(document.getElementById('peso').value);
+            if (isNaN(peso) || peso < 30 || peso > 300) {
+                document.getElementById('pesoError').style.display = 'block';
+                valid = false;
+            } else {
+                document.getElementById('pesoError').style.display = 'none';
+                userData.peso = peso;
+            }
+
+            const alturaCm = parseInt(document.getElementById('altura').value);
+            if (isNaN(alturaCm) || alturaCm < 100 || alturaCm > 250) {
+                document.getElementById('alturaError').style.display = 'block';
+                valid = false;
+            } else {
+                document.getElementById('alturaError').style.display = 'none';
+                userData.altura = alturaCm;
+            }
+
+            if (!valid) return;
+
+            const alturaM = alturaCm / 100;
+            const imc = peso / (alturaM * alturaM);
+            userData.imc = imc.toFixed(1);
+
+            mostrarResultado();
+        }
+
+        function mostrarResultado() {
+            const imc = parseFloat(userData.imc);
+            let categoria, explicacao, dicas, depoimentos;
+
+            if (imc < 18.5) {
+                categoria = "Abaixo do peso";
+                explicacao = `${userData.nome}, seu IMC indica que você está abaixo do peso ideal. Isso pode significar que seu corpo não está recebendo todos os nutrientes necessários para funcionar adequadamente.`;
+                
+                dicas = [
+                    {
+                        titulo: "🍽️ Alimentação Estratégica",
+                        itens: [
+                            { subtitulo: "Aumente a frequência das refeições", texto: "Faça 5-6 refeições por dia. Não pule o café da manhã! Inclua lanches calóricos entre as refeições principais como castanhas, abacate, pasta de amendoim." },
+                            { subtitulo: "Priorize alimentos densos em calorias", texto: "Adicione azeite extra nas saladas, use leite integral, inclua queijos, ovos, carnes e peixes gordurosos. Smoothies com banana, aveia e pasta de amendoim são ótimos." },
+                            { subtitulo: "Suplementação inteligente", texto: "Considere hipercalóricos, whey protein e creatina após consultar nutricionista. Vitaminas do complexo B podem ajudar no apetite." },
+                            { subtitulo: "Evite líquidos antes das refeições", texto: "Beber muita água antes de comer reduz o apetite. Beba líquidos 30 minutos antes ou depois das refeições principais." }
+                        ]
+                    },
+                    {
+                        titulo: "💪 Exercícios para Ganhar Massa",
+                        itens: [
+                            { subtitulo: "Foque em musculação", texto: "Treine com pesos 3-4 vezes por semana. Priorize exercícios compostos: agachamento, supino, levantamento terra, remada. Descanse 48h entre treinos do mesmo grupo muscular." },
+                            { subtitulo: "Evite cardio excessivo", texto: "Limite exercícios aeróbicos a 20-30 minutos, 2-3 vezes por semana. Cardio em excesso queima as calorias que você precisa para ganhar peso." },
+                            { subtitul
